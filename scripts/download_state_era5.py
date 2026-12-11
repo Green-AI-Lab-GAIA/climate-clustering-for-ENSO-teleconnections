@@ -2,11 +2,12 @@
 
 CDS datasets reanalysis-era5-{pressure,single}-levels at 00, 06, 12, 18 UTC (daily mean computed in `build`, the
 same definition as the CDS daily-statistics product with 6-hourly frequency, whose year-long requests exceed the
-CDS cost limit), 1 deg grid, domain 12N-35S, 85W-30W (the Amazon target box plus margins). One request per dataset and year;
+CDS cost limit), 1 deg grid, domain 12N-35S, 85W-30W (the Amazon target box plus margins). One request per year (single levels) or
+quarter (pressure levels; CDS cost limit 60000 vs 51840 per quarter), sequential per dataset (CDS caps queued requests);
 existing files are skipped, failed requests retried, so the script can be re-run until complete.
 Credentials: ~/.cdsapirc key; the URL is set here (the file may still point at the retired cds-beta host).
 
-    .venv/bin/python scripts/download_state_era5.py download [--workers 4] [--years 1980 2025]
+    .venv/bin/python scripts/download_state_era5.py download [--workers 1] [--years 1980 2025]
     .venv/bin/python scripts/download_state_era5.py build     # -> ../data/era5_state/state_1deg.npz
 """
 import argparse, glob, os, time, zipfile
@@ -15,27 +16,30 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 ROOT = '../data/era5_state'
 AREA = [12, -85, -35, -30]
 COMMON = dict(product_type=['reanalysis'], time=['00:00', '06:00', '12:00', '18:00'], area=AREA, grid=[1.0, 1.0],
-              data_format='netcdf', download_format='unarchived',
-              month=[f'{m:02d}' for m in range(1, 13)], day=[f'{d:02d}' for d in range(1, 32)])
+              data_format='netcdf', download_format='unarchived', day=[f'{d:02d}' for d in range(1, 32)])
+YEAR = [list(range(1, 13))]
+QUARTERS = [list(range(m, m + 3)) for m in (1, 4, 7, 10)]
 DATASETS = {
     'pl': ('reanalysis-era5-pressure-levels',
            dict(variable=['geopotential', 'u_component_of_wind', 'v_component_of_wind', 'specific_humidity'],
-                pressure_level=['200', '500', '850'])),
+                pressure_level=['200', '500', '850']), QUARTERS),
     'sl': ('reanalysis-era5-single-levels',
            dict(variable=['mean_sea_level_pressure', 'vertical_integral_of_eastward_water_vapour_flux',
                           'vertical_integral_of_northward_water_vapour_flux', 'vertically_integrated_moisture_divergence',
-                          'top_net_thermal_radiation', 'volumetric_soil_water_layer_1'])),
+                          'top_net_thermal_radiation', 'volumetric_soil_water_layer_1']), YEAR),
 }
 
 
-def fetch(key, year, tries=5):
+def fetch(key, year, ci, tries=5):
     import cdsapi
-    name, req = DATASETS[key]
-    out_dir = f'{ROOT}/raw/{key}_{year}'
+    name, req, chunks = DATASETS[key]
+    tag = f'{key}_{year}' + (f'_c{ci}' if len(chunks) > 1 else '')
+    out_dir = f'{ROOT}/raw/{tag}'
     if os.path.isdir(out_dir) and glob.glob(f'{out_dir}/*.nc'):
-        return f'skip {key} {year}'
+        return f'skip {tag}'
     os.makedirs(f'{ROOT}/raw', exist_ok=True)
-    tmp = f'{ROOT}/raw/{key}_{year}.zip.part'
+    tmp = f'{ROOT}/raw/{tag}.zip.part'
+    req = dict(req, month=[f'{m:02d}' for m in chunks[ci]])
     for i in range(tries):
         try:
             c = cdsapi.Client(url='https://cds.climate.copernicus.eu/api', quiet=True)
@@ -48,19 +52,23 @@ def fetch(key, year, tries=5):
                 os.makedirs(out_dir + '.tmp', exist_ok=True); os.replace(tmp, f'{out_dir}.tmp/{key}.nc')
             os.replace(out_dir + '.tmp', out_dir)
             if os.path.exists(tmp): os.remove(tmp)
-            return f'ok {key} {year} ({time.time() - t:.0f} s)'
+            return f'ok {tag} ({time.time() - t:.0f} s)'
         except Exception as e:  # noqa: BLE001 (CDS errors are varied; retry with back-off)
-            print(f'retry {key} {year} [{i + 1}/{tries}]: {type(e).__name__}: {str(e)[:500]}', flush=True)
+            print(f'retry {tag} [{i + 1}/{tries}]: {type(e).__name__}: {str(e)[:500]}', flush=True)
             time.sleep(60 * (i + 1))
-    return f'FAILED {key} {year}'
+    return f'FAILED {tag}'
 
 
 def download(years, workers):
-    jobs = [(k, y) for y in years for k in DATASETS]
-    with ThreadPoolExecutor(workers) as ex:
-        futs = [ex.submit(fetch, k, y) for k, y in jobs]
+    """CDS caps queued requests per dataset and asks for sequential requests: `workers` sequential streams per dataset."""
+    def run(key, ys):
+        for y in ys:
+            for ci in range(len(DATASETS[key][2])):
+                print(fetch(key, y, ci), flush=True)
+    with ThreadPoolExecutor(len(DATASETS) * workers) as ex:
+        futs = [ex.submit(run, k, years[i::workers]) for k in DATASETS for i in range(workers)]
         for f in as_completed(futs):
-            print(f.result(), flush=True)
+            f.result()
 
 
 def build():
@@ -68,7 +76,7 @@ def build():
     import numpy as np, xarray as xr
     chans, arrays, days = [], None, None
     per_var = {}
-    for d in sorted(glob.glob(f'{ROOT}/raw/*_[0-9][0-9][0-9][0-9]')):
+    for d in sorted(x for x in glob.glob(f'{ROOT}/raw/*_[0-9][0-9][0-9][0-9]*') if os.path.isdir(x) and not x.endswith('.tmp')):
         for f in sorted(glob.glob(f'{d}/*.nc')):
             ds = xr.open_dataset(f)
             tname = 'valid_time' if 'valid_time' in ds.dims else 'time'
@@ -100,10 +108,10 @@ def build():
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('step', choices=('download', 'build'))
-    ap.add_argument('--workers', type=int, default=4)
+    ap.add_argument('--workers', type=int, default=1, help='parallel requests per dataset')
     ap.add_argument('--years', type=int, nargs=2, default=(1980, 2025))
     a = ap.parse_args()
     if a.step == 'download':
-        download(range(a.years[0], a.years[1] + 1), a.workers)
+        download(list(range(a.years[0], a.years[1] + 1)), a.workers)
     else:
         build()
