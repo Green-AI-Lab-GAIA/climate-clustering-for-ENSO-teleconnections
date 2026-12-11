@@ -53,7 +53,7 @@ def read_psl(path):
     s = pd.Series(dict(rows)); return s[s > -99]
 
 
-oni_s = oni_table()['ONI'].astype(float); tna_s = read_psl('../data/indices/tna.data')
+oni_s = oni_table()['ONI'].astype(float); tna_s = read_psl('data/indices/tna.data')
 per = dates.to_period('M'); last = min(oni_s.index.max(), tna_s.index.max())
 months = per.unique(); months = months[months <= last]; nm_ = len(months)
 mi = months.get_indexer(per); okd = mi >= 0

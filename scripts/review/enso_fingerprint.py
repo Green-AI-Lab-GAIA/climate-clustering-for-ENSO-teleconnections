@@ -46,7 +46,7 @@ def read_psl(path):
     s = pd.Series(dict(rows)); return s[s > -99]
 
 
-tna_s = read_psl('../data/indices/tna.data').reindex(months).values
+tna_s = read_psl('data/indices/tna.data').reindex(months).values
 ok = ~np.isnan(oni_s) & ~np.isnan(tna_s)
 res = lambda y, L: y - L @ np.linalg.lstsq(L, y, rcond=None)[0]
 L0 = np.c_[np.ones(len(months)), tt]

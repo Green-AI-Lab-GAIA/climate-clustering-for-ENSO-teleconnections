@@ -2,6 +2,18 @@
 
 Self-supervised clustering of Brazilian climate data using **Masked Siamese Networks (MSN)**. The model learns spatial representations of temperature and precipitation patterns without labels, discovering meaningful climate regions and their relationship to large-scale phenomena such as El Niño/La Niña.
 
+## Reproducing the results
+
+The current experiments (ERA5 over Amazonia, 1980–2025; MSN vs PCA + k-means; ENSO links) are documented in:
+
+- **`docs/REPRODUCIBILITY.md`** — what is in git and what is not, how to download ERA5 and rebuild the training data
+  (with checksums), train, run inference and rerun every analysis.
+- `docs/REVIEW_2026-11.md` — all analyses and findings, numbered, with the script and output folder of each.
+- `docs/A100_RUNBOOK.md` — training runs on the FGV A100 (Slurm).
+- `docs/PLAN_BEYOND_PCA.md` — next steps.
+
+The sections below describe the original BR-DWGD temperature experiment.
+
 ## Overview
 
 The project adapts the MSN framework — originally developed for image recognition — to gridded climate data. A Vision Transformer (DeiT) is trained via multi-view self-supervision to produce embeddings that are subsequently clustered into prototypes. These prototypes capture recurring climate patterns across Brazil.

@@ -85,8 +85,8 @@ def read_roni(path):
     return pd.Series(rows)
 
 
-idx = {'ONI': oni_table()['ONI'].astype(float), 'RONI': read_roni('../data/indices/roni.txt')}
-tna_s = read_psl('../data/indices/tna.data')
+idx = {'ONI': oni_table()['ONI'].astype(float), 'RONI': read_roni('data/indices/roni.txt')}
+tna_s = read_psl('data/indices/tna.data')
 last = min(idx['ONI'].index.max(), idx['RONI'].index.max(), tna_s.index.max())
 months = per.unique(); months = months[months <= last]; nm_ = len(months)   # months with every index
 mi = months.get_indexer(per)                                         # month index of each day (-1: after `last`)

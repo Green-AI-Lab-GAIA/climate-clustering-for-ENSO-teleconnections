@@ -22,11 +22,20 @@ playwright install chromium
 
 ## Data
 
-Lives outside the repo at `../data/` (i.e. `/u00/livia.meinhardt/data/`):
+Full guide (what is in git, how to rebuild each piece, which script needs what): **`docs/REPRODUCIBILITY.md`**.
 
-- `../data/era5/*.nc` — 90 files: 45 `*-min-max-temp-*.nc` (`mn2t`,`mx2t`) and 45 `*-total-prep-*.nc` (`tp`).
-- `../data/oni_index.xlsx` — NOAA ONI index.
-- `../data/era5/.daily_cache/*.pt` — resampled daily tensors. **With the cache warm the dataset loads in 0.3 s; cold it re-reads the raw netCDF and takes ~40 minutes.** Never delete these casually.
+In the repo:
+
+- `data/indices/` — ONI (`oni_index.xlsx`, ends 2025-03), RONI, TNA; sources in its README. `src/el_nino.py` resolves the ONI path from its own location, so it works from any cwd.
+- `data/amazonia_daily_meta/` — dates, lat, lon, `meta.json` and `SHA256SUMS` of the training tensor.
+- `results/<run>/{E,F,E_val,F_val}.pt` — every run's outputs; `checkpoint/<run>/params-*.yaml` + loss CSVs (weights are gitignored).
+
+Outside the repo, at `../data/` (sibling of the repo):
+
+- `../data/era5_npy/amazonia_daily/` — the daily tensor all `configs/a100/*` train on (`data.npy_dir`), 2.2 GB, built by `scripts/export_training_data.py`; check with `sha256sum -c SHA256SUMS`.
+- `../data/era5/*.nc` — 92 hourly ERA5 files (`*-min-max-temp-*.nc`: `mn2t`,`mx2t`; `*-total-prep-*.nc`: `tp`), downloaded by `download_era5.py` with the key in `~/.cdsapirc` (never in code).
+- `../data/era5/.daily_cache/*.pt` — resampled daily tensors for the netCDF path. **With the cache warm the dataset loads in 0.3 s; cold it re-reads the raw netCDF and takes ~40 minutes.** Never delete these casually.
+- `checkpoint/<run>/*-slim.pth.tar` — model weights (~103 MB each), local only.
 
 Verify everything before doing real work:
 

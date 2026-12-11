@@ -49,7 +49,7 @@ def read_psl(path):
     s = pd.Series(dict(rows)); return s[s > -99]
 
 
-tna = read_psl('../data/indices/tna.data')
+tna = read_psl('data/indices/tna.data')
 EMB = os.environ.get('EMB', 'a100-t30_nomean')            # which self-supervised run gives the embedding
 EOFVARS = os.environ.get('EOFVARS', 'TP')                 # TP: [T pattern, precip]; T: temperature pattern only
 E = torch.cat([torch.load(f'results/{EMB}/E.pt', weights_only=False),
