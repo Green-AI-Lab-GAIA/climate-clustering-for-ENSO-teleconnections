@@ -50,7 +50,7 @@ def fetch(key, year, tries=5):
             if os.path.exists(tmp): os.remove(tmp)
             return f'ok {key} {year} ({time.time() - t:.0f} s)'
         except Exception as e:  # noqa: BLE001 (CDS errors are varied; retry with back-off)
-            print(f'retry {key} {year} [{i + 1}/{tries}]: {str(e)[:200]}', flush=True)
+            print(f'retry {key} {year} [{i + 1}/{tries}]: {type(e).__name__}: {str(e)[:500]}', flush=True)
             time.sleep(60 * (i + 1))
     return f'FAILED {key} {year}'
 
