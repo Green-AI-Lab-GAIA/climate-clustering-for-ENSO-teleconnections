@@ -56,7 +56,7 @@ RMM-VAE, arXiv 2402.15379) and a persistence term. Trained on training years onl
 1. **Cheap baselines on the current data** (no download): persistence-regularised k-means and a GMM on the
    60 EOFs, scored with criteria 1–4. Script `scripts/review/regimes_baselines.py`. *Done (REVIEW §14.21): persistence c 0.1–0.25 is nearly free; GMM worse; year-split stability is the weak point of all methods.*
 2. **State variables**: download (about 3–4 GB at 1°), build anomalies, then PCA + k-means and SOM on the state
-   alone and on state + surface. *Download in progress (started 2026-12-11; hourly ERA5 at 00/06/12/18 UTC, 1°, one request per dataset-year, ~2–3 h CDS queue each; log ../data/era5_state/download.log). OLR (ttr) and vimd are 1-h accumulations, so their daily value is a 4-sample mean; swvl1 needs a land mask.*
+   alone and on state + surface. *Download in progress (started 2026-12-11; hourly ERA5 at 00/06/12/18 UTC, 1°, one request per dataset-year, ~2–3 h CDS queue each; log ../data/era5_state/download.log). OLR (ttr) and vimd are 1-h accumulations, so their daily value is a 4-sample mean; swvl1 needs a land mask. Scoring script ready and smoke-tested on synthetic data: `scripts/review/state_baselines.py` (representations surf / circ / state / state+surf × k-means, persistence k-means c 0.25, SOM; scored on the surface field with the step-1 criteria).*
 3. **Impact-targeted model** against all baselines. *Not started.*
 
 ## References (abstracts read only; read the papers before citing)
