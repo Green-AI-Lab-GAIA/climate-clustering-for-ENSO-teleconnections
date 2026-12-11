@@ -1,7 +1,8 @@
 """Download daily-mean ERA5 "state" variables for the regime work (docs/PLAN_BEYOND_PCA.md, step 2) and pack them.
 
-CDS datasets derived-era5-{pressure,single}-levels-daily-statistics: daily mean of 6-hourly values, UTC days,
-1 deg grid, domain 12N-35S, 85W-30W (the Amazon target box plus margins). One request per dataset and year;
+CDS datasets reanalysis-era5-{pressure,single}-levels at 00, 06, 12, 18 UTC (daily mean computed in `build`, the
+same definition as the CDS daily-statistics product with 6-hourly frequency, whose year-long requests exceed the
+CDS cost limit), 1 deg grid, domain 12N-35S, 85W-30W (the Amazon target box plus margins). One request per dataset and year;
 existing files are skipped, failed requests retried, so the script can be re-run until complete.
 Credentials: ~/.cdsapirc key; the URL is set here (the file may still point at the retired cds-beta host).
 
@@ -13,14 +14,14 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 ROOT = '../data/era5_state'
 AREA = [12, -85, -35, -30]
-COMMON = dict(product_type='reanalysis', daily_statistic='daily_mean', time_zone='utc+00:00',
-              frequency='6_hourly', area=AREA, grid='1.0/1.0',
+COMMON = dict(product_type=['reanalysis'], time=['00:00', '06:00', '12:00', '18:00'], area=AREA, grid=[1.0, 1.0],
+              data_format='netcdf', download_format='unarchived',
               month=[f'{m:02d}' for m in range(1, 13)], day=[f'{d:02d}' for d in range(1, 32)])
 DATASETS = {
-    'pl': ('derived-era5-pressure-levels-daily-statistics',
+    'pl': ('reanalysis-era5-pressure-levels',
            dict(variable=['geopotential', 'u_component_of_wind', 'v_component_of_wind', 'specific_humidity'],
                 pressure_level=['200', '500', '850'])),
-    'sl': ('derived-era5-single-levels-daily-statistics',
+    'sl': ('reanalysis-era5-single-levels',
            dict(variable=['mean_sea_level_pressure', 'vertical_integral_of_eastward_water_vapour_flux',
                           'vertical_integral_of_northward_water_vapour_flux', 'vertically_integrated_moisture_divergence',
                           'top_net_thermal_radiation', 'volumetric_soil_water_layer_1'])),
@@ -73,6 +74,7 @@ def build():
             tname = 'valid_time' if 'valid_time' in ds.dims else 'time'
             for v in ds.data_vars:
                 da = ds[v]
+                da = da.resample({tname: '1D'}).mean()          # daily mean of the 4 synoptic times
                 if 'pressure_level' in da.dims:
                     for p in da.pressure_level.values:
                         per_var.setdefault(f'{v}{int(p)}', []).append(da.sel(pressure_level=p).drop_vars('pressure_level', errors='ignore'))
