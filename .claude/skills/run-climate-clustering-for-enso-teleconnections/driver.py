@@ -56,7 +56,7 @@ def cmd_env(args):
     (ok if prep else bad)(f'ERA5 precipitation files: {len(prep)}')
     rc |= 0 if temp else 1
 
-    oni = Path('../data/oni_index.xlsx')
+    oni = Path('data/indices/oni_index.xlsx')
     (ok if oni.exists() else bad)(f'ONI index: {oni}')
     rc |= 0 if oni.exists() else 1
 

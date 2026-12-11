@@ -1,0 +1,49 @@
+{
+  "vars": [
+    "mn2t",
+    "mx2t",
+    "tp"
+  ],
+  "units": {
+    "mn2t": "K (daily min of hourly 2 m temperature minimum)",
+    "mx2t": "K (daily max of hourly 2 m temperature maximum)",
+    "tp": "mm/day (daily sum of hourly total precipitation)"
+  },
+  "shape": {
+    "T": 16802,
+    "H": 94,
+    "W": 120
+  },
+  "first_day": "1980-01-01",
+  "last_day": "2025-12-31",
+  "lat_limit": [
+    -18,
+    5.5
+  ],
+  "lon_limit": [
+    -74,
+    -44
+  ],
+  "lat_range": [
+    -18.0,
+    5.25
+  ],
+  "lon_range": [
+    -73.75,
+    -44.0
+  ],
+  "source": "ERA5 hourly single levels, aggregated by Era5Dataset (DAILY_AGG, VAR_SCALE)",
+  "per_var_mean": {
+    "mn2t": 294.5060729980469,
+    "mx2t": 302.0203857421875,
+    "tp": 5.801151275634766
+  },
+  "sha256": {
+    "lat.npy": "251bc1a165165a61f52f07ae6b8b08d5fb0f2bb471955f36fd13c39ab551f6ca",
+    "lon.npy": "cd6da9ffe8369de04671ed84488605724538f290b8cbc5ee6bbcf7af9c9cfc96",
+    "mn2t.npy": "5648787d74e75fbd7e2fc67d2bc20d2fb71d42ba0347ad13b9022db564c589f9",
+    "mx2t.npy": "7d2e15bfe633d157a753a5cf882da9a17cf9a16f4676a13d2e4fe8c31ca40b9d",
+    "times.npy": "f81630d47cfcafc3933342d9a1bc155362a32ab7883f8b6f5f407e30b656e61a",
+    "tp.npy": "81a4e9e55377d3c7f6d561b3d3bebb289e6dc27f34ad6c2430e96ef878df6a13"
+  }
+}

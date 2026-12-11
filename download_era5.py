@@ -16,19 +16,13 @@ if __name__ == "__main__":
     years_per_download = 1
     start, end = 0, years_per_download
 
-    #'1980', 
-    years_to_download = ['1981', '1982', '1983', '1984', '1985', '1986', '1987','1988', '1989',
-                        '1990','1991', '1992', '1993', '1994','1995', '1996', '1997', '1998','1999',
-                        '2000', '2001','2002', '2003', '2004', '2005', '2006', '2007', '2008', '2009',
-                        '2010','2011', '2012','2013', '2014', '2015', '2016', '2017', '2018', '2019',
-                        '2020', '2021', '2022', '2023','2024', '2025']
+    # Full period used by the experiments (1980-2025); shorten the list to re-download single years.
+    years_to_download = [str(y) for y in range(1980, 2026)]
 
     area = [5.3, -73.9, -33.9, -34.9]  #brazil area
-    
-    client = cdsapi.Client(
-        url="https://cds.climate.copernicus.eu/api",
-        key="b0474ce3-c4ed-4747-b666-66dcca14d8ea"
-    )
+
+    # Credentials come from ~/.cdsapirc ("key: <your CDS API key>"); never hardcode the key here.
+    client = cdsapi.Client(url="https://cds.climate.copernicus.eu/api")
     
 
     while start < len(years_to_download):

@@ -1,0 +1,63 @@
+criterion:
+  batch_size: 512
+  ent_weight: 0.0
+  final_sharpen: 0.25
+  me_max: true
+  memax_weight: 1.0
+  num_proto: 30
+  start_sharpen: 0.25
+  temperature: 0.1
+  use_ent: false
+  use_sinkhorn: true
+data:
+  focal_size: 64
+  focal_views: 10
+  image_folder: null
+  label_smoothing: 0.0
+  lat_limit:
+  - -22.0
+  - -7.0
+  lon_limit:
+  - -57.5
+  - -43.0
+  norm_means:
+  - 18.9116
+  - 31.149
+  norm_stds:
+  - 3.2707
+  - 3.2754
+  num_workers: 10
+  patch_drop: 0.15
+  pin_mem: true
+  rand_size: 128
+  rand_views: 1
+  root_path: null
+  split_val: true
+  static_vars: null
+  surf_vars:
+  - Tmin
+  - Tmax
+logging:
+  folder: checkpoint/temperature-run2/
+  write_tag: temperature-exp-2-c30
+meta:
+  bottleneck: 1
+  copy_data: false
+  drop_path_rate: 0.0
+  hidden_dim: 2048
+  load_checkpoint: true
+  model_name: deit_small_temperature
+  output_dim: 128
+  read_checkpoint: temperature-exp-2-c30-ep25.pth.tar
+  use_bn: true
+  use_fp16: false
+  use_pred_head: false
+optimization:
+  clip_grad: 3.0
+  epochs: 300
+  final_lr: 1.0e-06
+  final_weight_decay: 0.4
+  lr: 0.001
+  start_lr: 0.0002
+  warmup: 15
+  weight_decay: 0.04

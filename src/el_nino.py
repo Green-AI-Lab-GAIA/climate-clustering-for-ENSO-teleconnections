@@ -1,7 +1,11 @@
 #%%
+from pathlib import Path
 import pandas as pd 
 
-def read_enso_data(path = '../data/oni_index.xlsx'):
+# Committed copy (NOAA CPC ONI); resolved from this file so it works from any cwd.
+ONI_PATH = Path(__file__).resolve().parents[1] / 'data' / 'indices' / 'oni_index.xlsx'
+
+def read_enso_data(path = ONI_PATH):
     # https://www.climate.gov/news-features/understanding-climate/climate-variability-oceanic-nino-index
     oni_index = pd.read_excel(path)
     oni_index.set_index('Year', inplace=True)

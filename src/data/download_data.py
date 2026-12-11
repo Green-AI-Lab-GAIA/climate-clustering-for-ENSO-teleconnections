@@ -22,10 +22,7 @@ def download_era5_data(dataset_name, area, path="data/raw/era5/",years_to_downlo
     # os.mkdir(path, exist_ok=True)
     download_path = Path(path)
 
-    client = cdsapi.Client(
-        url="https://cds.climate.copernicus.eu/api",
-        key="b0474ce3-c4ed-4747-b666-66dcca14d8ea"
-    )
+    client = cdsapi.Client(url="https://cds.climate.copernicus.eu/api")  # key from ~/.cdsapirc
     
     current_dataset = download_path  / f"{dataset_name}-static.grib"
     
@@ -128,10 +125,7 @@ def download_era5_surface(dataset_name, area, path="data/raw/era5/",years_to_dow
                                                                                                         "10m_v_component_of_wind",
                                                                                                         "mean_sea_level_pressure"]):
 
-    client = cdsapi.Client(
-        url="https://cds.climate.copernicus.eu/api",
-        key="b0474ce3-c4ed-4747-b666-66dcca14d8ea"
-    )
+    client = cdsapi.Client(url="https://cds.climate.copernicus.eu/api")  # key from ~/.cdsapirc
     
     for year_list in years_to_download:
 
@@ -193,10 +187,7 @@ def download_era5_static_data(area, path="data/raw/"):
     }
 
     # Initialize the CDS API client
-    client = cdsapi.Client(
-        url="https://cds.climate.copernicus.eu/api",
-        key="b0474ce3-c4ed-4747-b666-66dcca14d8ea"
-    )
+    client = cdsapi.Client(url="https://cds.climate.copernicus.eu/api")  # key from ~/.cdsapirc
 
     # Retrieve and download the dataset
     file_name = client.retrieve(dataset, request).download()

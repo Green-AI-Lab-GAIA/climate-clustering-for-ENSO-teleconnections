@@ -1,0 +1,78 @@
+criterion:
+  batch_size: 512
+  ent_weight: 0.0
+  final_sharpen: 0.25
+  me_max: true
+  memax_weight: 1.0
+  micro_batch_size: 128
+  num_proto: 30
+  start_sharpen: 0.25
+  temperature: 0.1
+  use_ent: false
+  use_sinkhorn: true
+data:
+  data_source: era5
+  deseason_standardize: true
+  focal_size: 64
+  focal_views: 10
+  image_folder: null
+  label_smoothing: 0.0
+  lat_limit:
+  - -18
+  - 5.5
+  lon_limit:
+  - -74
+  - -44
+  norm_means:
+  - 0.0
+  - 0.0
+  - 0.0
+  norm_stds:
+  - 1.0
+  - 1.0
+  - 1.0
+  num_workers: 10
+  patch_drop: 0.15
+  pin_mem: true
+  rand_size: 128
+  rand_views: 1
+  root_path: null
+  split_val: true
+  static_vars: null
+  surf_vars:
+  - mn2t
+  - mx2t
+  - tp
+  val_years:
+  - 2023
+  - 2024
+  - 2025
+  var_transform:
+    tp: cbrt
+logging:
+  folder: checkpoint/temp-prep-cbrt-era-amazonia-30-anom-100ep/
+  write_tag: temp-prep-cbrt-era-amazonia-30-anom-100ep
+meta:
+  bottleneck: 1
+  copy_data: false
+  drop_path_rate: 0.0
+  hidden_dim: 2048
+  load_checkpoint: false
+  model_name: deit_small_temp_prep
+  output_dim: 128
+  read_checkpoint: null
+  use_bf16: true
+  use_bn: true
+  use_fp16: false
+  use_pred_head: false
+optimization:
+  clip_grad: 3.0
+  epochs: 100
+  final_lr: 1.0e-06
+  final_weight_decay: 0.4
+  lr: 0.001
+  start_lr: 0.0002
+  val_metric: msn
+  val_patience: 0
+  warmup: 15
+  weight_decay: 0.04

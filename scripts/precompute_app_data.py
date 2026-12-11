@@ -11,7 +11,7 @@ Outputs:
     app_data/df_clusters.parquet   – dates + cluster assignments for all samples
     app_data/top_samples.pt        – top-N images per cluster (for prototype plots)
     app_data/quantiles.pt          – pre-computed per-cluster quantiles (for Q-Q plots)
-    app_data/oni_index.xlsx        – ONI index copy (from ../data/oni_index.xlsx)
+    app_data/oni_index.xlsx        – ONI index copy (from data/indices/oni_index.xlsx)
     app_data/params.yaml           – model config copy
 """
 import os
@@ -35,7 +35,7 @@ import src.inference as inf
 # ---------------------------------------------------------------------------
 CONFIG_FILE = "checkpoint/temperature-run2/params-temperature-exp-2-c30.yaml"
 SAVE_PATH   = "results/temperature-exp-2-c30"
-ONI_SRC     = "../data/oni_index.xlsx"   # path to source ONI file
+ONI_SRC     = "data/indices/oni_index.xlsx"   # path to source ONI file
 OUT_DIR     = "app_data"
 TOP_N       = 5      # top samples per cluster to save for prototype images
 N_QUANTILES = 200    # quantile resolution for Q-Q plots
